@@ -12,10 +12,28 @@ const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
 await ensureSchema();
 
 const redisPub = createClient({ url: redisUrl });
+redisPub.on('error', (err) => console.error('Worker Redis error:', err));
 await redisPub.connect();
 
 const connection = new Redis(redisUrl, { maxRetriesPerRequest: null });
-const embedder = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
+const loadEmbedder = () => pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
+type EmbedderFn = Awaited<ReturnType<typeof loadEmbedder>>;
+let embedderPromise: Promise<EmbedderFn> | null = null;
+const embedder = async (
+  text: Parameters<EmbedderFn>[0],
+  options?: Parameters<EmbedderFn>[1]
+) => {
+  if (!embedderPromise) {
+    console.log('Loading MiniLM embedding model...');
+    embedderPromise = loadEmbedder().catch((err) => {
+      embedderPromise = null;
+      throw err;
+    });
+  }
+  const model = await embedderPromise;
+  return model(text, options);
+};
+console.log('Worker ready and listening for jobs');
 
 type MatchType = 'EXACT' | 'SEMANTIC' | 'CREATED';
 

@@ -41,8 +41,10 @@ const connection = new Redis(redisUrl, { maxRetriesPerRequest: null });
 const ingestQueue = new Queue('ingest', { connection });
 const redisSub = createClient({ url: redisUrl });
 const redisPub = createClient({ url: redisUrl });
-redisSub.connect();
-redisPub.connect();
+redisSub.on('error', (err) => console.error('Redis subscriber error:', err));
+redisPub.on('error', (err) => console.error('Redis publisher error:', err));
+redisSub.connect().catch((err) => console.error('Redis subscriber connect failed:', err));
+redisPub.connect().catch((err) => console.error('Redis publisher connect failed:', err));
 ensureSchema().catch((err) => console.error('Initial schema sync failed:', err));
 
 type RawPair = {
@@ -477,5 +479,5 @@ app.get('/stream', async (req: Request, res: Response) => {
   req.on('close', () => redisSub.unsubscribe('entity_updates', listener));
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`API listening on port ${PORT}`));
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, '0.0.0.0', () => console.log('API listening on port ' + PORT));
