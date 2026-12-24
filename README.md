@@ -2,6 +2,11 @@
 
 Real-time entity resolution, deduplication, and reconciliation engine built with **Node.js, Express, BullMQ, PostgreSQL (`pgvector`), Redis**, and a **Next.js 16** live operations console.
 
+## Live Demo
+
+- **Frontend Console:** https://your-frontend.vercel.app
+- **Backend API:** https://your-backend.onrender.com
+
 ![Data Recon Engine Demo](docs/demo.gif)
 
 ## Highlights
