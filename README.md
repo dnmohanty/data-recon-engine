@@ -4,8 +4,7 @@ Real-time entity resolution, deduplication, and reconciliation engine built with
 
 ## Live Demo
 
-- **Frontend Console:** https://your-frontend.vercel.app
-- **Backend API:** https://your-backend.onrender.com
+- **Frontend Console:**https://frontend-lemon-omega-61.vercel.app/
 
 ![Data Recon Engine Demo](docs/demo.gif)
 
